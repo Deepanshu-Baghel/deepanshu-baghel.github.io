@@ -5,7 +5,7 @@ import { gsap, EASE } from '../../lib/motion'
 import { useMotion } from '../../hooks/useIntro'
 
 const customEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT
-const endpoint = customEndpoint || `https://formsubmit.co/ajax/${CONTACT.email}`
+const formAction = `https://formsubmit.co/${CONTACT.email}`
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -46,29 +46,30 @@ export default function ContactForm() {
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${values.name || 'a visitor'}`)}&body=${encodeURIComponent(values.message)}`
 
   async function onSubmit(e) {
-    e.preventDefault()
     setTouched({ name: true, email: true, message: true })
     if (Object.keys(errors).length) {
+      e.preventDefault()
       const firstBad = ['name', 'email', 'message'].find((k) => errors[k])
       document.getElementById(`cf-${firstBad}`)?.focus()
       return
     }
-    if (trap.current?.value) return // bot filled the honeypot
+    if (trap.current?.value) {
+      e.preventDefault()
+      return
+    }
+    if (!customEndpoint) return
+
+    e.preventDefault()
     setStatus('sending')
     setServerMsg('')
     try {
       const payload = { name: values.name.trim(), email: values.email.trim(), message: values.message.trim() }
-      if (!customEndpoint) payload._subject = 'New portfolio enquiry'
-      const res = await fetch(endpoint, {
+      const res = await fetch(customEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      if (!customEndpoint) {
-        const result = await res.json()
-        if (result.success !== true && result.success !== 'true') throw new Error('Submission was not accepted')
-      }
       setStatus('success')
       setValues({ name: '', email: '', message: '' })
       setTouched({})
@@ -105,14 +106,16 @@ export default function ContactForm() {
   }
 
   return (
-    <form ref={formRef} className="cf" onSubmit={onSubmit} noValidate aria-labelledby="cf-title">
+    <form ref={formRef} className="cf" action={formAction} method="post" onSubmit={onSubmit} noValidate aria-labelledby="cf-title">
       <h3 id="cf-title" className="cf-title">
         Send a message
       </h3>
       {field('name', 'Your name', { autoComplete: 'name', maxLength: 100 })}
       {field('email', 'Your email', { type: 'email', autoComplete: 'email', inputMode: 'email' })}
       {field('message', 'Your message', { rows: 5, maxLength: 5000 })}
-      <input ref={trap} type="text" name="company" tabIndex={-1} autoComplete="off" className="cf-trap" aria-hidden="true" />
+      <input ref={trap} type="text" name="_honey" tabIndex={-1} autoComplete="off" className="cf-trap" aria-hidden="true" />
+
+      {!customEndpoint && <input type="hidden" name="_subject" value="New portfolio enquiry" />}
 
       <button type="submit" className="btn btn-primary cf-submit" disabled={status === 'sending'}>
         {status === 'sending' ? (
@@ -126,7 +129,7 @@ export default function ContactForm() {
         )}
       </button>
 
-      {!customEndpoint && <small>FormSubmit processes your name, email, and message for delivery.</small>}
+      {!customEndpoint && <small>Continue to FormSubmit to finish sending your message.</small>}
 
       <div className="cf-status" role="status" aria-live="polite">
         {status === 'success' && (
