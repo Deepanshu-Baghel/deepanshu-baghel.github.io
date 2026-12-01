@@ -4,7 +4,8 @@ import { CONTACT } from '../../data/content'
 import { gsap, EASE } from '../../lib/motion'
 import { useMotion } from '../../hooks/useIntro'
 
-const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
+const customEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT
+const endpoint = customEndpoint || `https://formsubmit.co/ajax/${CONTACT.email}`
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -18,10 +19,6 @@ export function validate({ name, email, message }) {
   return errors
 }
 
-/**
- * Posts JSON to VITE_CONTACT_ENDPOINT (e.g. Formspree). Success is shown only when the
- * endpoint answers 2xx. With no endpoint configured the visitor is told and offered email.
- */
 export default function ContactForm() {
   const [values, setValues] = useState({ name: '', email: '', message: '' })
   const [touched, setTouched] = useState({})
@@ -57,20 +54,21 @@ export default function ContactForm() {
       return
     }
     if (trap.current?.value) return // bot filled the honeypot
-    if (!ENDPOINT) {
-      setStatus('error')
-      setServerMsg('The contact form is not connected yet. Please reach me by email instead.')
-      return
-    }
     setStatus('sending')
     setServerMsg('')
     try {
-      const res = await fetch(ENDPOINT, {
+      const payload = { name: values.name.trim(), email: values.email.trim(), message: values.message.trim() }
+      if (!customEndpoint) payload._subject = 'New portfolio enquiry'
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: values.name.trim(), email: values.email.trim(), message: values.message.trim() }),
+        body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!customEndpoint) {
+        const result = await res.json()
+        if (result.success !== true && result.success !== 'true') throw new Error('Submission was not accepted')
+      }
       setStatus('success')
       setValues({ name: '', email: '', message: '' })
       setTouched({})
@@ -128,10 +126,12 @@ export default function ContactForm() {
         )}
       </button>
 
+      {!customEndpoint && <small>FormSubmit processes your name, email, and message for delivery.</small>}
+
       <div className="cf-status" role="status" aria-live="polite">
         {status === 'success' && (
           <p className="cf-ok">
-            <Check size={16} aria-hidden="true" /> Thanks, your message was delivered. I&apos;ll get back to you soon.
+            <Check size={16} aria-hidden="true" /> Thanks, your message was submitted.
           </p>
         )}
         {status === 'error' && (

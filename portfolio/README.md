@@ -15,7 +15,7 @@ npm run build    # production build in dist/
 | Resume PDF | `public/resume/Deepanshu_Baghel_Resume.pdf` — replace this file to update the download |
 | Portrait photo | `src/assets/deepanshu-portrait.webp` (set in `PROFILE.photo`) |
 | LinkedIn / GitHub / LeetCode URLs | `CONTACT.socials` in `src/data/content.js` |
-| Contact form delivery | copy `.env.example` to `.env`, set `VITE_CONTACT_ENDPOINT` (e.g. a Formspree form URL). Without it the form validates and tells visitors to email instead; it never fakes success. |
+| Contact form delivery | FormSubmit forwards to the public contact email in `src/data/content.js`. Submit once from the live site, then confirm the activation email. Set `VITE_CONTACT_ENDPOINT` in `.env` to use another JSON endpoint. |
 
 ## Structure
 
