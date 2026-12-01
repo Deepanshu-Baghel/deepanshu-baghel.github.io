@@ -6,34 +6,6 @@ import SceneCanvas from './SceneCanvas'
 import Studio from './Studio'
 import { codeGlyphTexture } from './textures'
 
-function OrbitRing({ radius = 2.55, rotation = [1.22, 0.18, -0.38], speed = 0.18 }) {
-  const ring = useRef()
-  const comet = useRef()
-  useFrame((_, dt) => {
-    ring.current.rotation.z += dt * speed
-    const a = ring.current.rotation.z * 2.4
-    comet.current.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0)
-  })
-  return (
-    <group rotation={rotation}>
-      <group ref={ring}>
-        <mesh>
-          <torusGeometry args={[radius, 0.012, 8, 220]} />
-          <meshBasicMaterial color="#FFB56B" toneMapped={false} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[radius, 0.07, 8, 160]} />
-          <meshBasicMaterial color="#FF8A3D" transparent opacity={0.12} depthWrite={false} toneMapped={false} />
-        </mesh>
-      </group>
-      <mesh ref={comet}>
-        <sphereGeometry args={[0.05, 16, 16]} />
-        <meshBasicMaterial color="#FFE2C4" toneMapped={false} />
-      </mesh>
-    </group>
-  )
-}
-
 function CodeTile() {
   const glyph = useMemo(codeGlyphTexture, [])
   return (
@@ -69,13 +41,11 @@ function Rig({ active, children }) {
   return <group ref={group}>{children}</group>
 }
 
-export default function HeroScene({ active, lite }) {
+export default function HeroScene({ active }) {
   return (
     <SceneCanvas className="scene-hero" camera={{ position: [0, 0, 8.5], fov: 35 }}>
       <Studio />
       <Rig active={active}>
-        <OrbitRing />
-        {!lite && <OrbitRing radius={3.1} rotation={[1.3, -0.3, 0.5]} speed={-0.09} />}
         <CodeTile />
       </Rig>
     </SceneCanvas>

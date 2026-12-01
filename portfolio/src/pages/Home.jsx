@@ -85,7 +85,7 @@ export default function Home() {
         <div className="home-visual">
           <HeroPhoto delay={T.photo} />
           <Suspense fallback={null}>
-            <HeroScene active={booted} lite={lite} />
+            <HeroScene active={booted} />
           </Suspense>
           <ElementReveal as="span" type="wipe" className="home-vertical" trigger="boot" delay={0.9}>
             Full Stack
