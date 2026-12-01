@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowUpRight, CircleAlert, Check, LoaderCircle } from 'lucide-react'
 import { CONTACT } from '../../data/content'
 import { gsap, EASE } from '../../lib/motion'
 import { useMotion } from '../../hooks/useIntro'
 
-const customEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT
-const formAction = `https://formsubmit.co/${CONTACT.email}`
+const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT || 'https://formspree.io/f/xkjrdopb'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -27,17 +26,7 @@ export default function ContactForm() {
   const trap = useRef(null)
   const formRef = useRef(null)
   const submitting = useRef(false)
-  const [redirecting, setRedirecting] = useState(false)
-  const busy = redirecting || status === 'sending'
-
-  useEffect(() => {
-    const reset = () => {
-      submitting.current = false
-      setRedirecting(false)
-    }
-    window.addEventListener('pageshow', reset)
-    return () => window.removeEventListener('pageshow', reset)
-  }, [])
+  const busy = status === 'sending'
 
   // fields arrive one by one after the panel hinges in; purely visual, never touches input state
   useMotion(
@@ -58,33 +47,23 @@ export default function ContactForm() {
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${values.name || 'a visitor'}`)}&body=${encodeURIComponent(values.message)}`
 
   async function onSubmit(e) {
+    e.preventDefault()
     setTouched({ name: true, email: true, message: true })
     if (Object.keys(errors).length) {
-      e.preventDefault()
       const firstBad = ['name', 'email', 'message'].find((k) => errors[k])
       document.getElementById(`cf-${firstBad}`)?.focus()
       return
     }
-    if (trap.current?.value || submitting.current || status === 'sending') {
-      e.preventDefault()
-      return
-    }
-    if (!customEndpoint) {
-      // Keep the form fields enabled so the browser includes them in the native POST.
-      submitting.current = true
-      setRedirecting(true)
-      return
-    }
-
-    e.preventDefault()
+    if (trap.current?.value || submitting.current) return
+    submitting.current = true
     setStatus('sending')
     setServerMsg('')
     try {
       const payload = { name: values.name.trim(), email: values.email.trim(), message: values.message.trim() }
-      const res = await fetch(customEndpoint, {
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        headers: { Accept: 'application/json' },
+        body: new URLSearchParams(payload),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setStatus('success')
@@ -92,7 +71,9 @@ export default function ContactForm() {
       setTouched({})
     } catch {
       setStatus('error')
-      setServerMsg('Your message could not be sent. Please try again, or email me directly.')
+      setServerMsg('Your message could not be confirmed. Please try again, or email me directly.')
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -123,16 +104,15 @@ export default function ContactForm() {
   }
 
   return (
-    <form ref={formRef} className="cf" action={formAction} method="post" onSubmit={onSubmit} noValidate aria-labelledby="cf-title">
+    <form ref={formRef} className="cf" action={endpoint} method="post" onSubmit={onSubmit} noValidate aria-labelledby="cf-title">
       <h3 id="cf-title" className="cf-title">
         Send a message
       </h3>
       {field('name', 'Your name', { autoComplete: 'name', maxLength: 100 })}
       {field('email', 'Your email', { type: 'email', autoComplete: 'email', inputMode: 'email' })}
       {field('message', 'Your message', { rows: 5, maxLength: 5000 })}
-      <input ref={trap} type="text" name="_honey" tabIndex={-1} autoComplete="off" className="cf-trap" aria-hidden="true" />
+      <input ref={trap} type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="cf-trap" aria-hidden="true" />
 
-      {!customEndpoint && <input type="hidden" name="_subject" value="New portfolio enquiry" />}
 
       <button type="submit" className="btn btn-primary cf-submit" disabled={busy}>
         {busy ? (
@@ -146,10 +126,8 @@ export default function ContactForm() {
         )}
       </button>
 
-      {!customEndpoint && <small>Continue to FormSubmit to finish sending your message.</small>}
 
       <div className="cf-status" role="status" aria-live="polite">
-        {redirecting && <p>Waiting for FormSubmit. You may be asked to verify before sending.</p>}
         {status === 'success' && (
           <p className="cf-ok">
             <Check size={16} aria-hidden="true" /> Thanks, your message was submitted.
