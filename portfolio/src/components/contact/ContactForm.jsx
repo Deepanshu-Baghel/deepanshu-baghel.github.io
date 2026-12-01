@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CircleAlert, Check, LoaderCircle } from 'lucide-react'
 import { CONTACT } from '../../data/content'
 import { gsap, EASE } from '../../lib/motion'
@@ -26,6 +26,18 @@ export default function ContactForm() {
   const [serverMsg, setServerMsg] = useState('')
   const trap = useRef(null)
   const formRef = useRef(null)
+  const submitting = useRef(false)
+  const [redirecting, setRedirecting] = useState(false)
+  const busy = redirecting || status === 'sending'
+
+  useEffect(() => {
+    const reset = () => {
+      submitting.current = false
+      setRedirecting(false)
+    }
+    window.addEventListener('pageshow', reset)
+    return () => window.removeEventListener('pageshow', reset)
+  }, [])
 
   // fields arrive one by one after the panel hinges in; purely visual, never touches input state
   useMotion(
@@ -53,11 +65,16 @@ export default function ContactForm() {
       document.getElementById(`cf-${firstBad}`)?.focus()
       return
     }
-    if (trap.current?.value) {
+    if (trap.current?.value || submitting.current || status === 'sending') {
       e.preventDefault()
       return
     }
-    if (!customEndpoint) return
+    if (!customEndpoint) {
+      // Keep the form fields enabled so the browser includes them in the native POST.
+      submitting.current = true
+      setRedirecting(true)
+      return
+    }
 
     e.preventDefault()
     setStatus('sending')
@@ -117,8 +134,8 @@ export default function ContactForm() {
 
       {!customEndpoint && <input type="hidden" name="_subject" value="New portfolio enquiry" />}
 
-      <button type="submit" className="btn btn-primary cf-submit" disabled={status === 'sending'}>
-        {status === 'sending' ? (
+      <button type="submit" className="btn btn-primary cf-submit" disabled={busy}>
+        {busy ? (
           <>
             <LoaderCircle size={16} className="spin" aria-hidden="true" /> Sending…
           </>
@@ -132,6 +149,7 @@ export default function ContactForm() {
       {!customEndpoint && <small>Continue to FormSubmit to finish sending your message.</small>}
 
       <div className="cf-status" role="status" aria-live="polite">
+        {redirecting && <p>Waiting for FormSubmit. You may be asked to verify before sending.</p>}
         {status === 'success' && (
           <p className="cf-ok">
             <Check size={16} aria-hidden="true" /> Thanks, your message was submitted.
