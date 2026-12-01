@@ -4,7 +4,6 @@ import GlobalBackground from './components/GlobalBackground'
 import Navigation from './components/Navigation'
 import CustomCursor from './components/CustomCursor'
 import Footer from './components/Footer'
-import { startSmoothScroll } from './lib/scroll'
 import { ScrollTrigger } from './lib/motion'
 import Home from './pages/Home'
 import Skills from './pages/Skills'
@@ -15,7 +14,6 @@ import Contact from './pages/Contact'
 function Shell() {
   const { markBooted } = useSectionNav()
 
-  useEffect(() => startSmoothScroll(), [])
   // No blocking loader: content is in the DOM immediately; the hero choreography starts as
   // soon as fonts are ready (so split text measures correctly), capped at 700ms.
   useEffect(() => {

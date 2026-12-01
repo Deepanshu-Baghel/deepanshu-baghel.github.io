@@ -86,8 +86,6 @@ export function SectionNavProvider({ children }) {
     } else if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
     const onHash = () => {
       const id = window.location.hash.slice(1)
-      // the browser has already jumped there natively (Lenis follows native scroll);
-      // scrolling again would start from Lenis' stale offset and undo the jump
       if (ids.includes(id)) setActive(id)
     }
     window.addEventListener('hashchange', onHash)

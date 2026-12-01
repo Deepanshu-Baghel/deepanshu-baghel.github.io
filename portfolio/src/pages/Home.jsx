@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ArrowUpRight, Send } from 'lucide-react'
 import { PROFILE, STATS } from '../data/content'
 import { gsap, isSmallScreen, prefersReducedMotion } from '../lib/motion'
@@ -8,8 +8,6 @@ import HeroPhoto from '../components/home/HeroPhoto'
 import KineticText from '../components/motion/KineticText'
 import TextScramble from '../components/motion/TextScramble'
 import { ElementReveal, LineDraw, StaggerReveal } from '../components/motion/Reveal'
-
-const HeroScene = lazy(() => import('../three/HeroScene'))
 
 const fmt = (n) => n.toLocaleString('en-IN')
 
@@ -54,7 +52,7 @@ export default function Home() {
           <KineticText as="p" text="Hi, I'm" type="blur" className="home-kicker kicker" trigger="boot" delay={T.hi} />
           <h1 id="home-title" className="home-name">
             <KineticText text={PROFILE.first} type="assemble" className="name-first" trigger="boot" delay={T.first} />
-            <KineticText text={PROFILE.last} type="liquid" className="name-last" trigger="boot" delay={T.last} />
+            <KineticText text={PROFILE.last} type="mask" className="name-last" trigger="boot" delay={T.last} />
           </h1>
           <p className="home-role">
             <LineDraw className="home-role-line" trigger="boot" delay={T.role} />
@@ -84,9 +82,7 @@ export default function Home() {
             right after its pieces had landed */}
         <div className="home-visual">
           <HeroPhoto delay={T.photo} />
-          <Suspense fallback={null}>
-            <HeroScene active={booted} />
-          </Suspense>
+          <div className="hero-code-tile" aria-hidden="true">{'</>'}</div>
           <ElementReveal as="span" type="wipe" className="home-vertical" trigger="boot" delay={0.9}>
             Full Stack
           </ElementReveal>

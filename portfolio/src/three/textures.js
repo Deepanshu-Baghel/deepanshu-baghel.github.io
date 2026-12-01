@@ -7,24 +7,6 @@ function tex(canvas) {
   return t
 }
 
-/** Glowing "</>" glyph on transparent background. */
-export function codeGlyphTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 256
-  const g = c.getContext('2d')
-  g.font = '600 120px "Space Grotesk Variable", monospace'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.shadowColor = '#FF8A3D'
-  g.shadowBlur = 28
-  g.fillStyle = '#FFB56B'
-  g.fillText('</>', 128, 134)
-  g.shadowBlur = 0
-  g.fillStyle = '#FFE2C4'
-  g.fillText('</>', 128, 134)
-  return tex(c)
-}
-
 /** Brand logo (simple-icons 24×24 path) on a graphite tile. */
 export function logoTexture(path) {
   const c = document.createElement('canvas')

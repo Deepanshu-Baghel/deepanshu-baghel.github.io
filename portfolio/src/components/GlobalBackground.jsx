@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import { gsap, isTouch, isSmallScreen, prefersReducedMotion } from '../lib/motion'
+import { gsap, isTouch, prefersReducedMotion } from '../lib/motion'
 import { useMotion } from '../hooks/useIntro'
 import { useSectionNav } from './SectionNav'
 
@@ -67,64 +67,30 @@ function GlobalBackground() {
     return () => window.removeEventListener('pointermove', move)
   }, [])
 
-  // low-count warm dust
   useEffect(() => {
     const c = canvas.current
     const g = c.getContext('2d')
-    const count = isSmallScreen() ? 14 : 34
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    let w = 0
-    let h = 0
-    let raf = 0
-    const resize = () => {
-      w = window.innerWidth
-      h = window.innerHeight
-      c.width = w * dpr
-      c.height = h * dpr
-      g.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    resize()
-    const dots = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.4 + 0.3,
-      vx: (Math.random() - 0.5) * 0.08,
-      vy: -Math.random() * 0.14 - 0.02,
-      a: Math.random() * 0.45 + 0.1,
-      warm: Math.random() > 0.55,
+    if (!g) return
+    const dots = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      radius: Math.random() * 1.4 + 0.3,
+      color: Math.random() > 0.55 ? 'rgba(255,181,107,0.35)' : 'rgba(244,240,234,0.22)',
     }))
     const draw = () => {
-      g.clearRect(0, 0, w, h)
-      for (const d of dots) {
-        d.x += d.vx
-        d.y += d.vy
-        if (d.y < -4) (d.y = h + 4), (d.x = Math.random() * w)
-        if (d.x < -4) d.x = w + 4
-        if (d.x > w + 4) d.x = -4
-        g.fillStyle = d.warm ? `rgba(255,181,107,${d.a})` : `rgba(244,240,234,${d.a * 0.6})`
+      c.width = window.innerWidth
+      c.height = window.innerHeight
+      for (const dot of dots) {
+        g.fillStyle = dot.color
         g.beginPath()
-        g.arc(d.x, d.y, d.r, 0, Math.PI * 2)
+        g.arc(dot.x * c.width, dot.y * c.height, dot.radius, 0, Math.PI * 2)
         g.fill()
       }
     }
-    const loop = () => {
-      draw()
-      raf = requestAnimationFrame(loop)
-    }
-    const onVis = () => {
-      cancelAnimationFrame(raf)
-      if (!document.hidden && !prefersReducedMotion()) loop()
-    }
-    prefersReducedMotion() ? draw() : loop()
-    window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('resize', resize)
-      document.removeEventListener('visibilitychange', onVis)
-    }
+    draw()
+    window.addEventListener('resize', draw)
+    return () => window.removeEventListener('resize', draw)
   }, [])
-
   return (
     <div className="bg" ref={root} aria-hidden="true">
       <div className="bg-light" ref={light}>

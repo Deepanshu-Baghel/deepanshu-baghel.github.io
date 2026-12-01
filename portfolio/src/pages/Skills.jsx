@@ -46,7 +46,7 @@ export default function Skills() {
         <ParallaxLayer className="sk-stage" speed={0.08}>
           <ElementReveal type="circle" className="sk-stage-inner" delay={0.15}>
             <Suspense fallback={null}>
-              <SkillsScene active={entered} lite={lite} onFocus={onFocus} />
+              {entered && <SkillsScene active lite={lite} onFocus={onFocus} />}
             </Suspense>
           </ElementReveal>
           <div className={`sk-orb-label ${focus ? 'is-on' : ''}`} aria-live="polite">

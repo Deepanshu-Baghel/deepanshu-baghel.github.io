@@ -109,7 +109,7 @@ export default function Contact() {
         <div className="ct-side">
           <ParallaxLayer className="ct-scene" speed={0.14}>
             <Suspense fallback={null}>
-              <ContactScene active={entered} lite={isSmallScreen()} />
+              {entered && <ContactScene active lite={isSmallScreen()} />}
             </Suspense>
           </ParallaxLayer>
           <ElementReveal type="perspective" rotation={32} distance={80} delay={0.3}>

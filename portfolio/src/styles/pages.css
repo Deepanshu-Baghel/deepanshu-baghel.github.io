@@ -106,9 +106,23 @@
 .scene {
   position: absolute;
 }
-.scene-hero {
-  inset: -14% -18% -14% -42%;
+.hero-code-tile {
+  position: absolute;
+  top: 34%;
+  left: 2%;
   z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 9vw, 112px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 181, 107, 0.55);
+  border-radius: 12px;
+  background: linear-gradient(155deg, #26272c, #101012);
+  color: #ffe2c4;
+  font: 600 clamp(20px, 3.5vw, 44px) var(--font-display);
+  text-shadow: 0 0 12px var(--accent);
+  transform: perspective(420px) rotateY(16deg) rotateZ(5deg);
+  pointer-events: none;
 }
 .home-vertical {
   position: absolute;
@@ -1550,9 +1564,6 @@ a.ct-soc:hover {
 @media (max-width: 767px) {
   .page {
     padding-top: calc(var(--nav-h) + 16px);
-  }
-  .scene-hero {
-    inset: -12% -8%;
   }
   .hp-tag {
     left: -4%;
